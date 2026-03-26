@@ -1,6 +1,8 @@
-# JustPaid Finance Agent — OpenClaw Skill
+# JustPaid Finance Agent — Use JustPaid Anywhere
 
-A finance agent skill for [OpenClaw](https://openclaw.ai) that connects to the [JustPaid](https://justpaid.io) billing platform. Gives any AI agent full control over invoicing, payments, contracts, customer management, and financial reporting.
+A finance agent skill for AI coding assistants that connects to the [JustPaid](https://justpaid.io) billing platform. Gives any AI agent full control over invoicing, payments, contracts, customer management, and financial reporting.
+
+Works with **Claude Code**, **OpenAI Codex**, and **OpenClaw**.
 
 ## What It Does
 
@@ -13,7 +15,76 @@ A finance agent skill for [OpenClaw](https://openclaw.ai) that connects to the [
 | **Reports & Metrics** | MRR, revenue trends, outstanding AR, collection rates |
 | **Usage Metering** | Ingest usage events, track billable metrics |
 
-## Installation
+---
+
+## 🚀 Use JustPaid Anywhere
+
+### Prerequisites
+
+1. Get a JustPaid API key from your [JustPaid dashboard](https://app.justpaid.io) → Settings → API Keys
+2. Set environment variables:
+```bash
+export JUSTPAID_API_KEY="your-api-key"
+export JUSTPAID_API_URL="https://api.justpaid.io"  # optional, this is the default
+```
+
+---
+
+### 🤖 Claude Code
+
+Copy the skill into your Claude Code skills directory:
+
+```bash
+# Option A: Clone and copy
+git clone https://github.com/loopfour/justpaid-openclaw-skill.git /tmp/justpaid-skill
+cp -r /tmp/justpaid-skill/claude-code/.claude ~/.claude
+
+# Option B: Copy just the skill folder (if you already have the repo)
+cp -r claude-code/.claude/skills/justpaid ~/.claude/skills/justpaid
+```
+
+The skill auto-triggers when you ask Claude Code about billing, invoices, payments, revenue, MRR, customers, contracts, or financial reporting.
+
+**Try it:**
+```
+> What's our MRR this month?
+> Create an invoice for Acme Corp — $5,000 for February consulting
+> Who has overdue invoices?
+```
+
+---
+
+### 🧠 OpenAI Codex
+
+Copy the AGENTS.md file to your Codex config directory:
+
+```bash
+# Option A: Clone and copy
+git clone https://github.com/loopfour/justpaid-openclaw-skill.git /tmp/justpaid-skill
+mkdir -p ~/.codex
+cp /tmp/justpaid-skill/codex/AGENTS.md ~/.codex/AGENTS.md
+cp -r /tmp/justpaid-skill/codex/scripts ~/.codex/scripts
+
+# Option B: Copy from existing clone
+mkdir -p ~/.codex
+cp codex/AGENTS.md ~/.codex/AGENTS.md
+cp -r codex/scripts ~/.codex/scripts
+```
+
+Codex reads AGENTS.md automatically on every run. The JustPaid API reference and working agreements are embedded directly.
+
+**Try it:**
+```
+> Show me payment history for the last 30 days
+> Upload this contract PDF and extract the terms
+> Give me a full financial health report for February
+```
+
+---
+
+### 🐾 OpenClaw
+
+Install via the OpenClaw skill registry:
 
 ```bash
 openclaw skill install github:loopfour/justpaid-openclaw-skill
@@ -25,47 +96,47 @@ Or clone directly:
 git clone https://github.com/loopfour/justpaid-openclaw-skill.git ~/.openclaw/skills/justpaid
 ```
 
-## Setup
+The skill is automatically available to your OpenClaw agent once installed.
 
-1. Get a JustPaid API key from your [JustPaid dashboard](https://app.justpaid.io) → Settings → API Keys
-
-2. Set environment variables:
-```bash
-export JUSTPAID_API_KEY="your-api-key"
-export JUSTPAID_API_URL="https://api.justpaid.io"  # optional, this is the default
+**Try it:**
+```
+> What's our MRR this month?
+> Create an invoice for Acme Corp — $5,000 for February consulting
+> Who has overdue invoices?
 ```
 
-3. The skill authenticates automatically via `scripts/auth.sh` on first use.
-
-## Usage
-
-Once installed, the skill is available to your OpenClaw agent. Just ask:
-
-- *"What's our MRR this month?"*
-- *"Create an invoice for Acme Corp — $5,000 for February consulting"*
-- *"Who has overdue invoices?"*
-- *"Show me payment history for the last 30 days"*
-- *"Upload this contract PDF and extract the terms"*
-
-The agent handles API authentication, pagination, error handling, and formatting automatically.
+---
 
 ## Skill Structure
 
 ```
-├── SKILL.md          # Agent instructions (personality, workflows, tool reference)
-├── README.md         # This file
-├── scripts/
-│   ├── auth.sh       # API authentication helper
-│   └── provision.py  # Sandbox provisioning (for managed deployments)
+├── README.md                          # This file
+├── SKILL.md                           # OpenClaw skill format
+├── claude-code/                       # Claude Code integration
+│   └── .claude/
+│       └── skills/
+│           └── justpaid/
+│               ├── SKILL.md           # Claude Code format (YAML frontmatter)
+│               └── scripts/
+│                   └── auth.sh        # Auth script
+├── codex/                             # OpenAI Codex integration
+│   ├── AGENTS.md                      # Codex instructions format
+│   └── scripts/
+│       └── auth.sh                    # Auth script
 ├── references/
-│   └── api.md        # Full API reference (30+ endpoints)
-├── examples/         # Example workflows (coming soon)
-└── tools/            # Custom tool definitions (coming soon)
+│   └── api.md                         # Shared API reference (30+ endpoints)
+├── scripts/
+│   ├── auth.sh                        # API authentication helper
+│   └── provision.py                   # Sandbox provisioning
+├── examples/
+│   ├── invoice-creation.md            # Invoice creation workflow
+│   └── financial-health-check.md      # Monthly health check workflow
+└── LICENSE
 ```
 
 ## API Coverage
 
-Currently supports **30 endpoints** across 7 domains:
+Currently supports **30+ endpoints** across 7 domains:
 
 - **Customers** — CRUD + payment methods
 - **Invoices** — CRUD + line items + PDF + status management
@@ -73,14 +144,20 @@ Currently supports **30 endpoints** across 7 domains:
 - **Contracts** — list, detail, line items, upload, create from template
 - **Templates** — get, create contract
 - **Usage/Metering** — sync/async ingest, job status, billable metrics
-- **Metrics** — MRR report
+- **Metrics** — MRR report with forecasting
 
-Additional endpoints (schedules, reminders, reports, analytics) are in development.
+## Examples
+
+See the [`examples/`](examples/) directory for detailed workflow walkthroughs:
+- [Invoice Creation](examples/invoice-creation.md) — Creating invoices with line items, milestone billing
+- [Financial Health Check](examples/financial-health-check.md) — Monthly reporting and overdue tracking
 
 ## Requirements
 
-- [OpenClaw](https://openclaw.ai) v0.40+
-- JustPaid API key (contact [sales@justpaid.io](mailto:sales@justpaid.io) or sign up at [justpaid.io](https://justpaid.io))
+- **Claude Code**: Claude Code with skills support
+- **OpenAI Codex**: Codex CLI or Codex in IDE
+- **OpenClaw**: [OpenClaw](https://openclaw.ai) v0.40+
+- **JustPaid API key**: Sign up at [justpaid.io](https://justpaid.io) or contact [sales@justpaid.io](mailto:sales@justpaid.io)
 
 ## License
 
@@ -90,4 +167,5 @@ MIT
 
 - [JustPaid](https://justpaid.io) — B2B billing platform
 - [OpenClaw](https://openclaw.ai) — AI agent framework
-- [ClaWHub](https://clawhub.com) — OpenClaw skill marketplace
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) — Anthropic's coding assistant
+- [OpenAI Codex](https://openai.com/codex) — OpenAI's coding agent
